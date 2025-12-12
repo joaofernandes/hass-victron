@@ -1,0 +1,33 @@
+services:
+  homeassistant:
+    container_name: hass-victron-dev
+    image: homeassistant/home-assistant:latest
+    volumes:
+      # Mount the integration code
+      - ./custom_components/victron:/config/custom_components/victron:ro
+      # Mount configuration directory for persistence
+      - ./dev-config:/config
+      # Optional: Mount for logs
+      - ./dev-logs:/config/logs
+    ports:
+      # Home Assistant web interface
+      - "8123:8123"
+    restart: unless-stopped
+    # Note: network_mode: host doesn't work on macOS/Windows Docker
+    # Use bridge mode and access Victron via IP address instead
+    environment:
+      - TZ=UTC
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8123"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # Optional: Victron GX simulator for testing (if needed)
+  # victron-simulator:
+  #   container_name: victron-simulator
+  #   image: your-victron-simulator-image
+  #   ports:
+  #     - "502:502"
+  #   restart: unless-stopped
